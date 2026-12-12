@@ -6,7 +6,34 @@
     <meta name="theme-color" content="#11131a">
     <link rel="icon" href="data:,">
     <title>Rynthix Animate</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+      body { margin: 0; min-width: 720px; min-height: 100vh; background: #11131a; color: #e7e8ef; font: 13px "Segoe UI", sans-serif; }
+      button { font: inherit; cursor: pointer; }
+      .menu-bar { display: flex; align-items: center; gap: 2px; min-height: 34px; padding: 0 12px; background: #171921; }
+      .menu-group { position: relative; }
+      .menu-trigger { border: 0; padding: 7px 10px; background: transparent; color: inherit; }
+      .menu-popover { position: absolute; z-index: 20; top: 100%; left: 0; min-width: 180px; padding: 5px; background: #20232e; border: 1px solid #3b3e4b; }
+      .menu-popover[hidden] { display: none; }
+      .menu-item { display: flex; width: 100%; padding: 8px; border: 0; background: transparent; color: inherit; text-align: left; }
+      .topbar { display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 0 20px; background: #171921; }
+      .topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+      .workspace { display: grid; grid-template-columns: 86px minmax(400px, 1fr) 240px; min-height: calc(100vh - 92px); }
+      .tool-rail,.properties-panel,.editor-toolbar,.timeline-panel { padding: 12px; background: #191b24; }
+      .tool-rail { display: flex; flex-direction: column; gap: 5px; }
+      .tool-button { min-height: 44px; border: 0; border-radius: 6px; background: transparent; color: inherit; }
+      .tool-button.selected { background: #332858; color: #c4b1ff; }
+      .editor { display: flex; min-width: 0; flex-direction: column; }
+      .editor-toolbar,.timeline-heading,.timeline-actions { display: flex; align-items: center; gap: 7px; }
+      .canvas-area { display: grid; min-height: 340px; place-items: center; overflow: auto; padding: 20px; }
+      .canvas-stage { position: relative; display: grid; width: min(100%, 800px); aspect-ratio: 8 / 5; margin: auto; background-color: #eee; }
+      .canvas-stage canvas { grid-area: 1 / 1; width: 100%; height: 100%; }
+      .timeline { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0; }
+      .frame-card { flex: 0 0 90px; height: 70px; }
+      .timeline-heading { justify-content: space-between; }
+      .properties-panel { border-left: 1px solid #2b2e3a; }
+      @media (max-width: 1000px) { .workspace { grid-template-columns: 76px minmax(380px, 1fr); } .properties-panel { display: none; } }
+    </style>
+    <link rel="stylesheet" href="style.css?v=0.9">
   </head>
   <body>
     <nav class="menu-bar" aria-label="Application menu">
@@ -18,6 +45,7 @@
           <span class="menu-separator"></span>
           <button class="menu-item" type="button" role="menuitem" data-action="exportProject">Export project…</button>
           <button class="menu-item" type="button" role="menuitem" data-action="exportPng">Export frame as PNG…</button>
+          <button class="menu-item" type="button" role="menuitem" data-action="exportSheet">Export sprite sheet…</button>
         </div>
       </div>
       <div class="menu-group">
@@ -33,12 +61,20 @@
         <button class="menu-trigger" type="button" aria-haspopup="true" aria-expanded="false">View</button>
         <div class="menu-popover" role="menu" hidden>
           <button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-action="toggleOnion">Onion skin</button>
+          <button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="true" data-action="toggleGrid">Workspace grid</button>
+          <button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-action="toggleBackground">Solid canvas background</button>
         </div>
       </div>
       <div class="menu-group">
         <button class="menu-trigger" type="button" aria-haspopup="true" aria-expanded="false">Animation</button>
         <div class="menu-popover" role="menu" hidden>
+          <button class="menu-item" type="button" role="menuitem" data-action="firstFrame">Go to first frame</button>
+          <button class="menu-item" type="button" role="menuitem" data-action="previousFrame">Previous frame</button>
+          <button class="menu-item" type="button" role="menuitem" data-action="nextFrame">Next frame</button>
+          <button class="menu-item" type="button" role="menuitem" data-action="lastFrame">Go to last frame</button>
+          <span class="menu-separator"></span>
           <button class="menu-item" type="button" role="menuitem" data-action="addFrame">New frame</button>
+          <button class="menu-item" type="button" role="menuitem" data-action="insertBefore">Insert frame before</button>
           <button class="menu-item" type="button" role="menuitem" data-action="dupFrame">Duplicate frame</button>
           <button class="menu-item" type="button" role="menuitem" data-action="delFrame">Delete frame</button>
           <span class="menu-separator"></span>
@@ -56,8 +92,12 @@
       <a class="brand" href="#" aria-label="Rynthix Animate home">
         <span class="brand-mark">R</span>
         <span>Rynthix <strong>Animate</strong></span>
-        <span class="version">0.7</span>
+        <span class="version">0.9</span>
       </a>
+      <label class="project-name-control" for="projectName">
+        <span class="visually-hidden">Project name</span>
+        <input id="projectName" type="text" value="Untitled animation" maxlength="60" aria-label="Project name">
+      </label>
       <div class="topbar-actions">
         <span id="saveStatus" class="save-status" role="status">All changes saved</span>
         <button id="newProject" class="button button-quiet" type="button">New project</button>
@@ -76,16 +116,46 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 16 8.8-8.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 21H7l-4-4a2 2 0 0 1 0-2.8l8.8-8.8"/><path d="m7 16 5 5"/></svg>
           <span>Eraser</span>
         </button>
+        <button id="lineBtn" class="tool-button" type="button" aria-label="Line tool (L)" title="Line tool (L)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 14-14"/></svg><span>Line</span>
+        </button>
+        <button id="rectBtn" class="tool-button" type="button" aria-label="Rectangle tool (R)" title="Rectangle tool (R)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/></svg><span>Rectangle</span>
+        </button>
+        <button id="ellipseBtn" class="tool-button" type="button" aria-label="Ellipse tool (O)" title="Ellipse tool (O)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg><span>Ellipse</span>
+        </button>
+        <button id="textBtn" class="tool-button" type="button" aria-label="Text tool (T)" title="Text tool (T)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M12 6v13m-4 0h8"/></svg><span>Text</span>
+        </button>
+        <button id="eyedropperBtn" class="tool-button" type="button" aria-label="Eyedropper tool (I)" title="Eyedropper tool (I)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l5.5-1.3L19 9.2a2.1 2.1 0 0 0-3-3l-9.5 9.5L4 20Z"/></svg><span>Eyedropper</span>
+        </button>
         <div class="rail-divider"></div>
+        <label class="fill-control"><input id="shapeFill" type="checkbox"><span>Fill shapes</span></label>
         <label class="color-control" for="color">
           <span class="rail-label">COLOR</span>
           <input id="color" type="color" value="#20212a" aria-label="Brush color">
+          <div class="color-swatches" aria-label="Quick colors">
+            <button type="button" class="color-swatch" data-color="#20212a" aria-label="Dark ink"></button>
+            <button type="button" class="color-swatch" data-color="#f6f4ff" aria-label="White"></button>
+            <button type="button" class="color-swatch" data-color="#ef5261" aria-label="Red"></button>
+            <button type="button" class="color-swatch" data-color="#ffb347" aria-label="Orange"></button>
+            <button type="button" class="color-swatch" data-color="#f5d547" aria-label="Yellow"></button>
+            <button type="button" class="color-swatch" data-color="#53c98b" aria-label="Green"></button>
+            <button type="button" class="color-swatch" data-color="#4ea7f8" aria-label="Blue"></button>
+            <button type="button" class="color-swatch" data-color="#aa7aff" aria-label="Purple"></button>
+          </div>
         </label>
         <label class="size-control" for="size">
           <span class="rail-label">SIZE <output id="sizeValue">4 px</output></span>
           <input id="size" type="range" min="1" max="60" value="4" aria-label="Brush size">
         </label>
-        <div class="rail-hint"><kbd>B</kbd> Brush<br><kbd>E</kbd> Eraser</div>
+        <label class="size-control onion-opacity-control" for="onionOpacity">
+          <span class="rail-label">ONION <output id="onionOpacityValue">20%</output></span>
+          <input id="onionOpacity" type="range" min="5" max="60" value="20" aria-label="Onion skin opacity">
+        </label>
+        <div class="rail-hint"><kbd>B</kbd> Brush <kbd>E</kbd> Eraser<br><kbd>L</kbd> Line <kbd>R</kbd> Rectangle<br><kbd>O</kbd> Ellipse <kbd>T</kbd> Text</div>
       </aside>
 
       <section class="editor" aria-label="Animation editor">
@@ -100,17 +170,32 @@
           </div>
           <div class="toolbar-divider"></div>
           <label class="toggle-control"><input id="onion" type="checkbox"><span class="toggle"></span><span>Onion skin</span></label>
+          <label class="toggle-control"><input id="loopPlayback" type="checkbox" checked><span class="toggle"></span><span>Loop</span></label>
+          <label class="toggle-control"><input id="showGrid" type="checkbox" checked><span class="toggle"></span><span>Grid</span></label>
+          <button id="backgroundToggle" class="button button-quiet" type="button" aria-pressed="false" title="Toggle canvas background">Checker</button>
           <div class="toolbar-spacer"></div>
+          <div class="zoom-control">
+            <button id="zoomOut" class="button button-quiet zoom-button" type="button" aria-label="Zoom out">−</button>
+            <output id="zoomReadout">100%</output>
+            <button id="zoomIn" class="button button-quiet zoom-button" type="button" aria-label="Zoom in">＋</button>
+            <button id="fitCanvas" class="button button-quiet" type="button" title="Fit canvas to workspace">Fit</button>
+          </div>
+          <div class="toolbar-divider"></div>
+          <button id="firstFrame" class="button button-quiet icon-button" type="button" title="First frame" aria-label="First frame">|◀</button>
+          <button id="previousFrame" class="button button-quiet icon-button" type="button" title="Previous frame" aria-label="Previous frame">◀</button>
+          <button id="nextFrame" class="button button-quiet icon-button" type="button" title="Next frame" aria-label="Next frame">▶</button>
+          <button id="lastFrame" class="button button-quiet icon-button" type="button" title="Last frame" aria-label="Last frame">▶|</button>
           <label class="fps-control" for="fps">FPS <input id="fps" type="number" value="12" min="1" max="60" aria-label="Playback frames per second"></label>
           <button id="play" class="button button-primary play-button" type="button" aria-label="Play animation (Space)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg><span>Play</span>
           </button>
         </div>
 
-        <div class="canvas-area">
+        <div id="canvasArea" class="canvas-area">
           <div id="canvasStage" class="canvas-stage" aria-label="Drawing canvas">
             <canvas id="onionCanvas" aria-hidden="true"></canvas>
             <canvas id="canvas" width="800" height="500" aria-label="Animation drawing canvas"></canvas>
+            <canvas id="previewCanvas" aria-hidden="true"></canvas>
           </div>
           <div id="emptyHint" class="empty-hint">Pick a brush and start drawing</div>
           <div class="canvas-meta"><span id="canvasDimensions">800 × 500</span><span>Transparent background</span></div>
@@ -120,6 +205,7 @@
           <div class="timeline-heading">
             <div class="timeline-title">Timeline <span id="frameCount" class="count-pill">1 frame</span></div>
             <div class="timeline-actions">
+              <button id="insertBefore" class="button button-quiet" type="button" title="Insert a blank frame before this frame">＋ Before</button>
               <button id="addFrame" class="button button-quiet" type="button" title="Add blank frame">＋ <span>New frame</span></button>
               <button id="dupFrame" class="button button-quiet" type="button" title="Duplicate current frame">Duplicate</button>
               <button id="clearFrame" class="button button-quiet" type="button" title="Clear current frame">Clear</button>
@@ -127,7 +213,7 @@
             </div>
           </div>
           <div id="timeline" class="timeline" role="list" aria-label="Frames"></div>
-          <div class="timeline-footer"><span>Click a frame to edit</span><span id="frameReadout">Frame 1 of 1</span></div>
+          <div class="timeline-footer"><span>Click to edit · Double-click a label to rename · Drag to reorder</span><span id="frameReadout">Frame 1 of 1</span></div>
         </section>
       </section>
 
@@ -154,12 +240,13 @@
         </div>
         <div class="property-block file-actions">
           <button id="exportPng" class="button button-outline full-width" type="button">Export current frame as PNG</button>
+          <button id="exportSheet" class="button button-outline full-width" type="button">Export sprite sheet PNG</button>
           <button id="importProject" class="button button-outline full-width" type="button">Open project file</button>
           <input id="projectFile" type="file" accept=".rynthix,application/json" hidden>
         </div>
       </aside>
     </main>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="app.js"></script>
+    <script src="app.js?v=0.9"></script>
   </body>
 </html>

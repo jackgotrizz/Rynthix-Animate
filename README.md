@@ -2,20 +2,42 @@
 
 A lightweight, browser-based frame-by-frame animation editor. Open `index.html` in a modern browser; no build step or dependencies are required.
 
-## Drawing and animation
+## Workspace features
 
-- File, Edit, View, Animation, and Help menus are keyboard-accessible buttons with working editor actions.
-- Draw with a mouse, pen, or touch using the brush and transparent eraser.
-- Adjust brush color and size, then use undo/redo for up to 50 recent edits on the selected frame.
-- Add blank frames, duplicate a drawing, clear a frame, or remove frames from the timeline.
-- Turn on onion skinning to see adjacent frames while drawing.
-- Preview the animation with the selected frame rate (1–60 FPS).
-- Resize the canvas from the document panel; artwork is scaled to fit the new dimensions.
+The editor includes more than 20 usable features:
 
-Keyboard shortcuts: `B` brush, `E` eraser, `Ctrl/⌘ Z` undo, `Ctrl/⌘ Shift Z` or `Ctrl/⌘ Y` redo, `Space` play/stop, and `Ctrl/⌘ S` save to browser storage.
+1. Working File, Edit, View, Animation, and Help menus.
+2. Renameable project title with autosave.
+3. Brush drawing with mouse, pen, and touch.
+4. Transparent eraser.
+5. Straight-line tool.
+6. Rectangle tool.
+7. Ellipse tool.
+8. Optional shape fill.
+9. Text tool.
+10. Eyedropper color sampling.
+11. Eight quick color swatches and a custom color picker.
+12. Adjustable brush size.
+13. Undo and redo for up to 50 recent edits.
+14. Rename frames by double-clicking their timeline cards.
+15. Reorder frames by dragging their cards.
+16. Insert a blank frame before or after the selected frame.
+17. Duplicate, clear, and delete frames.
+18. Jump to the first, previous, next, or last frame.
+19. Onion skin with adjustable opacity.
+20. Playback at 1–60 FPS with optional looping.
+21. Zoom in/out and fit the canvas to the workspace.
+22. Toggle the workspace grid.
+23. Switch the canvas preview between checkerboard and solid white.
+24. Resize canvas dimensions while scaling existing artwork.
+25. Export the current frame as a transparent PNG.
+26. Export all frames as a horizontal sprite sheet PNG.
+27. Import and export complete `.rynthix` project files.
+28. Browser-local project autosave.
+29. Keyboard shortcuts for tools, frames, zoom, undo/redo, and playback.
 
-## Saving and exporting
+## Keyboard shortcuts
 
-The current project autosaves to this browser's local storage. Use **Export project** to download a `.rynthix` project file, or **Open project file** to restore one in another browser. **Export current frame as PNG** saves the selected drawing with transparency.
+`B` brush, `E` eraser, `L` line, `R` rectangle, `O` ellipse, `T` text, `I` eyedropper, arrow keys previous/next frame, `+`/`-` zoom, `Ctrl/⌘ Z` undo, `Ctrl/⌘ Shift Z` or `Ctrl/⌘ Y` redo, `Space` play/stop, and `Ctrl/⌘ S` save.
 
 Browser storage is local to this device and can be cleared by browser settings; export project files for backups.
