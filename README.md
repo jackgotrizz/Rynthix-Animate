@@ -1,11 +1,11 @@
-# Rynthix Animate v0.2 Alpha
+# Rynthix Animate v0.5
 
-Create. Animate. Inspire.
-
-New in v0.2:
-- Multiple frames
-- Timeline bar
-- Frame switching
-- Basic animation playback
-- Midnight purple theme
-- GitHub Pages ready
+Features:
+- Modern midnight purple UI
+- Brush and eraser
+- Brush size slider
+- Multi-frame timeline
+- Duplicate frames
+- Playback preview
+- Save and load .rynthix projects
+- GitHub Pages compatible
