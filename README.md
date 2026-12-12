@@ -1,11 +1,2 @@
-# Rynthix Animate v0.5
-
-Features:
-- Modern midnight purple UI
-- Brush and eraser
-- Brush size slider
-- Multi-frame timeline
-- Duplicate frames
-- Playback preview
-- Save and load .rynthix projects
-- GitHub Pages compatible
+# Rynthix Animate v0.6
+Features: Menu bar, onion skinning, custom canvas size, keyboard shortcuts, brush/eraser, color picker, undo/redo, FPS control, frame timeline, autosave.
