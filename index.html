@@ -1,1 +1,165 @@
-<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Rynthix Animate v0.6</title><link rel='stylesheet' href='style.css'></head><body><div class='menubar'><span>File</span><span>Edit</span><span>View</span><span>Animation</span><span>Help</span></div><div class='toolbar'><button id='newProject'>New</button><button id='brushBtn'>Brush(B)</button><button id='eraserBtn'>Eraser(E)</button><input type='color' id='color' value='#000000'><input type='range' id='size' min='1' max='50' value='4'><label><input type='checkbox' id='onion'> Onion</label><input type='number' id='fps' value='12' min='1' max='60'><button id='play'>Play</button><button id='undo'>Undo</button><button id='redo'>Redo</button></div><div class='layout'><div class='left'>Tools<br>Brush<br>Eraser<br>Color</div><div class='center'><canvas id='canvas' width='800' height='500'></canvas></div><div class='right'>Properties<div id='info'></div></div></div><div class='timelinebar'><button id='addFrame'>+Frame</button><button id='dupFrame'>Duplicate</button><button id='delFrame'>Delete</button><div id='timeline'></div></div><script src='app.js'></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11131a">
+    <link rel="icon" href="data:,">
+    <title>Rynthix Animate</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <nav class="menu-bar" aria-label="Application menu">
+      <div class="menu-group">
+        <button class="menu-trigger" type="button" aria-haspopup="true" aria-expanded="false">File</button>
+        <div class="menu-popover" role="menu" hidden>
+          <button class="menu-item" type="button" role="menuitem" data-action="newProject">New project</button>
+          <button class="menu-item" type="button" role="menuitem" data-action="importProject">Open project…</button>
+          <span class="menu-separator"></span>
+          <button class="menu-item" type="button" role="menuitem" data-action="exportProject">Export project…</button>
+          <button class="menu-item" type="button" role="menuitem" data-action="exportPng">Export frame as PNG…</button>
+        </div>
+      </div>
+      <div class="menu-group">
+        <button class="menu-trigger" type="button" aria-haspopup="true" aria-expanded="false">Edit</button>
+        <div class="menu-popover" role="menu" hidden>
+          <button class="menu-item" type="button" role="menuitem" data-action="undo">Undo <kbd>Ctrl Z</kbd></button>
+          <button class="menu-item" type="button" role="menuitem" data-action="redo">Redo <kbd>Ctrl Y</kbd></button>
+          <span class="menu-separator"></span>
+          <button class="menu-item" type="button" role="menuitem" data-action="clearFrame">Clear current frame</button>
+        </div>
+      </div>
+      <div class="menu-group">
+        <button class="menu-trigger" type="button" aria-haspopup="true" aria-expanded="false">View</button>
+        <div class="menu-popover" role="menu" hidden>
+          <button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-action="toggleOnion">Onion skin</button>
+        </div>
+      </div>
+      <div class="menu-group">
+        <button class="menu-trigger" type="button" aria-haspopup="true" aria-expanded="false">Animation</button>
+        <div class="menu-popover" role="menu" hidden>
+          <button class="menu-item" type="button" role="menuitem" data-action="addFrame">New frame</button>
+          <button class="menu-item" type="button" role="menuitem" data-action="dupFrame">Duplicate frame</button>
+          <button class="menu-item" type="button" role="menuitem" data-action="delFrame">Delete frame</button>
+          <span class="menu-separator"></span>
+          <button class="menu-item" type="button" role="menuitem" data-action="play">Play preview <kbd>Space</kbd></button>
+        </div>
+      </div>
+      <div class="menu-group">
+        <button class="menu-trigger" type="button" aria-haspopup="true" aria-expanded="false">Help</button>
+        <div class="menu-popover" role="menu" hidden>
+          <button class="menu-item" type="button" role="menuitem" data-action="showShortcuts">Keyboard shortcuts</button>
+        </div>
+      </div>
+    </nav>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Rynthix Animate home">
+        <span class="brand-mark">R</span>
+        <span>Rynthix <strong>Animate</strong></span>
+        <span class="version">0.7</span>
+      </a>
+      <div class="topbar-actions">
+        <span id="saveStatus" class="save-status" role="status">All changes saved</span>
+        <button id="newProject" class="button button-quiet" type="button">New project</button>
+        <button id="exportProject" class="button button-primary" type="button">Export project</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="tool-rail" aria-label="Drawing tools">
+        <div class="rail-label">TOOLS</div>
+        <button id="brushBtn" class="tool-button selected" type="button" aria-label="Brush (B)" title="Brush (B)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.4 6.2 3.4 3.4M4 20c3.5 0 5.2-1.6 5.2-4.1l8.4-8.4a2.4 2.4 0 0 0-3.4-3.4l-8.4 8.4C3.3 13 4 17 4 20Z"/></svg>
+          <span>Brush</span>
+        </button>
+        <button id="eraserBtn" class="tool-button" type="button" aria-label="Eraser (E)" title="Eraser (E)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 16 8.8-8.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 21H7l-4-4a2 2 0 0 1 0-2.8l8.8-8.8"/><path d="m7 16 5 5"/></svg>
+          <span>Eraser</span>
+        </button>
+        <div class="rail-divider"></div>
+        <label class="color-control" for="color">
+          <span class="rail-label">COLOR</span>
+          <input id="color" type="color" value="#20212a" aria-label="Brush color">
+        </label>
+        <label class="size-control" for="size">
+          <span class="rail-label">SIZE <output id="sizeValue">4 px</output></span>
+          <input id="size" type="range" min="1" max="60" value="4" aria-label="Brush size">
+        </label>
+        <div class="rail-hint"><kbd>B</kbd> Brush<br><kbd>E</kbd> Eraser</div>
+      </aside>
+
+      <section class="editor" aria-label="Animation editor">
+        <div class="editor-toolbar">
+          <div class="toolbar-group">
+            <button id="undo" class="button button-quiet icon-button" type="button" title="Undo (Ctrl+Z)" aria-label="Undo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a6 6 0 0 1 0 12h-2"/></svg>
+            </button>
+            <button id="redo" class="button button-quiet icon-button" type="button" title="Redo (Ctrl+Y)" aria-label="Redo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a6 6 0 0 0 0 12h2"/></svg>
+            </button>
+          </div>
+          <div class="toolbar-divider"></div>
+          <label class="toggle-control"><input id="onion" type="checkbox"><span class="toggle"></span><span>Onion skin</span></label>
+          <div class="toolbar-spacer"></div>
+          <label class="fps-control" for="fps">FPS <input id="fps" type="number" value="12" min="1" max="60" aria-label="Playback frames per second"></label>
+          <button id="play" class="button button-primary play-button" type="button" aria-label="Play animation (Space)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg><span>Play</span>
+          </button>
+        </div>
+
+        <div class="canvas-area">
+          <div id="canvasStage" class="canvas-stage" aria-label="Drawing canvas">
+            <canvas id="onionCanvas" aria-hidden="true"></canvas>
+            <canvas id="canvas" width="800" height="500" aria-label="Animation drawing canvas"></canvas>
+          </div>
+          <div id="emptyHint" class="empty-hint">Pick a brush and start drawing</div>
+          <div class="canvas-meta"><span id="canvasDimensions">800 × 500</span><span>Transparent background</span></div>
+        </div>
+
+        <section class="timeline-panel" aria-label="Animation timeline">
+          <div class="timeline-heading">
+            <div class="timeline-title">Timeline <span id="frameCount" class="count-pill">1 frame</span></div>
+            <div class="timeline-actions">
+              <button id="addFrame" class="button button-quiet" type="button" title="Add blank frame">＋ <span>New frame</span></button>
+              <button id="dupFrame" class="button button-quiet" type="button" title="Duplicate current frame">Duplicate</button>
+              <button id="clearFrame" class="button button-quiet" type="button" title="Clear current frame">Clear</button>
+              <button id="delFrame" class="button button-quiet danger-quiet" type="button" title="Delete current frame">Delete</button>
+            </div>
+          </div>
+          <div id="timeline" class="timeline" role="list" aria-label="Frames"></div>
+          <div class="timeline-footer"><span>Click a frame to edit</span><span id="frameReadout">Frame 1 of 1</span></div>
+        </section>
+      </section>
+
+      <aside class="properties-panel" aria-label="Document properties">
+        <div class="panel-heading">Document</div>
+        <div class="property-block">
+          <span class="property-label">Canvas size</span>
+          <div class="dimension-fields">
+            <label>W <input id="canvasWidth" type="number" min="1" max="4096" value="800"></label>
+            <span>×</span>
+            <label>H <input id="canvasHeight" type="number" min="1" max="4096" value="500"></label>
+          </div>
+          <button id="applySize" class="button button-outline full-width" type="button">Resize canvas</button>
+        </div>
+        <div class="property-block">
+          <span class="property-label">Playback</span>
+          <div class="property-value"><span>Frame rate</span><strong id="fpsReadout">12 fps</strong></div>
+          <div class="property-value"><span>Frames</span><strong id="propertyFrameCount">1</strong></div>
+        </div>
+        <div class="property-block">
+          <span class="property-label">Quick tips</span>
+          <p class="tip">Draw with your mouse, pen, or touch. Use <kbd>Space</kbd> to preview your animation.</p>
+          <p class="tip">Your work autosaves in this browser. Export a project file to back it up or move it.</p>
+        </div>
+        <div class="property-block file-actions">
+          <button id="exportPng" class="button button-outline full-width" type="button">Export current frame as PNG</button>
+          <button id="importProject" class="button button-outline full-width" type="button">Open project file</button>
+          <input id="projectFile" type="file" accept=".rynthix,application/json" hidden>
+        </div>
+      </aside>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
